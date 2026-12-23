@@ -1,93 +1,42 @@
-# Transformer Models in Autonomous Driving Applications
+# Transformer models in autonomous driving
 
-**Research Review · Technische Hochschule Ingolstadt · 2026**  
-**Focus:** Transformers · Autonomous Driving · Perception · Motion Prediction · Real-Time Systems
+A review paper I wrote during my master's at Technische Hochschule Ingolstadt (8 pages, 22 references). It follows how transformers developed in two parts of the driving stack: perception (what is around the car?) and prediction (where will it move next?).
 
-This project is a literature review on the development and application of **Transformer architectures in autonomous driving**.
+**[Read the paper (PDF)](./reviewpaper.pdf)**
 
-The review focuses on two major parts of the autonomous driving stack:
+## Main finding
 
-- **Perception** – understanding the surrounding environment
-- **Prediction** – forecasting the future motion of road users
+Transformers set the state of the art on the benchmarks, but the models I compared are not ready for real-time use in a car. The gains in accuracy often cost speed.
 
-The work investigates how Transformer-based architectures improve global scene understanding and modeling of spatial and temporal relationships, while also examining their limitations regarding computational cost, latency and deployment on automotive hardware.
+Two camera-only 3D detectors on the nuScenes validation set show this:
 
----
+| Model | mAP | NDS | FPS |
+|---|---|---|---|
+| PETR (ResNet-50) | 0.351 | 0.421 | 10.7 |
+| BEVFormer (ResNet-101) | 0.416 | 0.517 | 1.7 |
 
-## Scope
+BEVFormer is more accurate, but it is about six times slower. The backbones differ, so this is not a pure comparison of the two ideas. Automotive vision needs more than 20 FPS, and neither model reaches that.
 
-The review covers the development of Transformer-based approaches for autonomous driving, including:
+## What the paper covers
 
-### Perception
+**Perception.** DETR made object detection end-to-end, but only in 2D. PETR brought the idea to 3D with several cameras. BEVFormer builds a bird's-eye view and adds information from earlier frames. The paper then looks at their successors PETRv2 and BEVFormer v2, and briefly at StreamPETR and BEVFusion.
 
-- DETR
-- PETR
-- BEVFormer
-- PETRv2
-- BEVFormer v2
-- StreamPETR
-- BEVFusion
+**Prediction.** MultiPath works with fixed anchor trajectories, and MultiPath++ makes them learnable. Wayformer uses a transformer for the whole scene, but predicts each road user separately. MTR++ predicts several road users together. MotionLM treats motion like language and generates it token by token.
 
-The analysis follows the architectural progression from 2D object detection towards camera-based 3D perception and BEV representations.
-### Motion Prediction
+On joint prediction (Waymo Open Motion Dataset), MTR++ is ahead of MotionLM and MTR:
 
-- MultiPath
-- MultiPath++
-- Wayformer
-- MTR / MTR++
-- MotionLM
+| Model | minADE (lower is better) | mAP (higher is better) |
+|---|---|---|
+| MTR | 0.9132 | 0.1992 |
+| MotionLM | 0.8911 | 0.2178 |
+| MTR++ | 0.8859 | 0.2398 |
 
-The review examines how Transformer-based architectures improve the modeling of temporal dependencies, multimodal trajectories and interactions between multiple road users.
+All numbers come from the original papers. I did not run the models myself.
 
----
+## What is still open
 
-## Key Findings
+- Speed and memory on the hardware that fits into a car
+- Rare but dangerous situations, which hardly appear in the datasets
+- Understanding why a model made a decision
 
-The review identifies a clear trend towards Transformer-based architectures in both perception and prediction.
-
-Transformers provide strong capabilities for:
-
-- global scene understanding
-- spatial and temporal relationships
-- multimodal information fusion
-- complex multi-agent interactions
-
-However, these advantages come with significant computational costs.
-
-A central finding of the review is the **trade-off between model performance and computational efficiency**. Modern Transformer architectures can achieve strong benchmark results, but their computational requirements and inference latency remain major obstacles for real-time deployment in autonomous vehicles.
-
-For example, the reviewed perception models show that increasing spatial and temporal modeling capabilities can come at the cost of inference speed and memory requirements. 
-
----
-
-## Research Perspective
-
-One of the main conclusions of the review is that Transformer architectures have established a strong foundation for future autonomous driving systems, but **real-world deployment remains challenging**.
-
-Key open challenges include:
-
-- real-time inference
-- computational efficiency
-- memory and hardware requirements
-- interpretability
-- limited and imbalanced training data
-- rare and safety-critical scenarios
-
-Further optimization of Transformer architectures and their underlying hardware is therefore essential for practical deployment.
-
----
-
-## Technologies & Topics
-
-**Transformers · Attention Mechanisms · Computer Vision · 3D Object Detection · BEV · Motion Prediction · Sensor Fusion · Autonomous Driving · Real-Time AI**
-
----
-
-## Paper
-
-**Transformer Models in Autonomous Driving Applications**  
-*Linus Jürgens*
-
-The complete review paper is available in this repository:
-
-[`reviewpaper.pdf`](./reviewpaper.pdf)
+The first point is the one that stayed with me. In my own projects I now work on models that have to fit the hardware, for example in [openmv-n6-face-recognition](https://github.com/linusjrgs/openmv-n6-face-recognition).
